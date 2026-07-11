@@ -1,0 +1,39 @@
+// ============================================================
+// myImage app/build.gradle — 얇은 WebView 셸 (요건 3)
+// APK 파일명: <앱키>_apk_<버전>.apk  (요건 3 규칙)
+// ============================================================
+apply plugin: 'com.android.application'
+apply plugin: 'kotlin-android'
+
+android {
+    namespace 'com.myimage.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.myimage.app"
+        minSdk 26
+        targetSdk 34
+        versionCode 4
+        versionName "0.3.0"
+    }
+    buildTypes { release { minifyEnabled false } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = '17' }
+    buildFeatures { buildConfig true }
+
+    // APK 파일명에 _apk_ + 버전 (요건 3)
+    applicationVariants.all { variant ->
+        variant.outputs.all { output ->
+            output.outputFileName = "myimage_apk_${variant.versionName}.apk"
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.activity:activity-ktx:1.8.2'
+}

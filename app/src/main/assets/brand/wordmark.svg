@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="344" height="120" viewBox="0 0 344 120" role="img" aria-label="myGit wordmark">
+  <!-- 워드마크 (요건 1): 파랑 my + 흰색(대문자 시작) 접미.
+       접미 텍스트만 교체하면 myGit / myStt / myLedger 등에 재사용. -->
+  <rect width="344" height="120" rx="16" fill="#080B16"/>
+  <text x="28" y="78" font-family="-apple-system,Segoe UI,Roboto,Noto Sans KR,sans-serif"
+        font-size="64" font-weight="700" letter-spacing="-2">
+    <tspan fill="#4D9EFF">my</tspan><tspan fill="#F4F7FF">Git</tspan>
+  </text>
+  <!-- 하단 액센트 라인 -->
+  <rect x="28" y="92" width="66" height="4" rx="2" fill="#2563EB"/>
+</svg>

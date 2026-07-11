@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="my app icon mono">
+  <!-- myImage 단색 아이콘 (상태바/알림/워터마크용). currentColor 지원. -->
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M150 348 V232 q0-40 40-40 q40 0 40 40 V348
+             M230 348 V232 q0-40 40-40 q40 0 40 40 V348"/>
+    <path d="M320 192 L352 300 L384 192 M352 300 q0 56 -44 60"/>
+  </g>
+  <circle cx="150" cy="196" r="9" fill="currentColor"/>
+</svg>

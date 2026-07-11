@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     myImage v0.3.0 — 웹앱 셸 (요건 4)
+     제작: 영찬영하 Daddy / J패밀리
+     화면은 .view 로 추가하고 app.core.js 의 pushView/popView 로 전환한다.
+     ============================================================ -->
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0E1A">
+  <title>myImage</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="brand/app-icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <!-- 헤더: 워드마크(요건 1) + 뒤로가기 + 설정 진입(요건 10) -->
+    <header class="app__header">
+      <button class="btn btn--ghost btn--icon" id="navBack" aria-label="뒤로" hidden>
+        <svg class="icon" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="app__title"><span class="brand-my">my</span><span class="brand-suffix">Image</span></div>
+      <div class="app__spacer"></div>
+      <button class="btn btn--ghost btn--icon" id="navSettings" aria-label="설정">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.8 7.8 0 000-3l1.8-1.4-1.9-3.3-2.2.9a7.7 7.7 0 00-2.6-1.5L11.9 2H8.1l-.6 2.7a7.7 7.7 0 00-2.6 1.5l-2.2-.9L.8 8.6l1.8 1.4a7.8 7.8 0 000 3L.8 14.4l1.9 3.3 2.2-.9a7.7 7.7 0 002.6 1.5l.6 2.7h3.8l.6-2.7a7.7 7.7 0 002.6-1.5l2.2.9 1.9-3.3z"/></svg>
+      </button>
+    </header>
+
+    <main class="app__main">
+      <!-- ── 홈 화면 (앱별로 채움) ── -->
+      <section class="view is-active" id="view-home" data-title="myImage">
+        <!-- ── 1) 이미지 선택 ── -->
+        <div class="card">
+          <div class="section-title">이미지 선택</div>
+          <div class="drop" id="dropZone" role="button" tabindex="0" aria-label="이미지 선택">
+            <svg class="icon icon--lg" viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+              <circle cx="8.6" cy="9.4" r="1.7"/>
+              <path d="M3 17l5.2-5.2 4.1 4.1 3.3-3.3L21 18"/>
+            </svg>
+            <div class="drop__label">탭하여 이미지 선택 (여러 장 가능)</div>
+            <div class="hint">JPG · PNG · WebP · GIF · BMP · DNG(RAW) — 끌어다 놓기도 지원</div>
+            <div class="hint" id="pickInfo"></div>
+          </div>
+          <input type="file" id="fileInput" accept="image/*,.dng,.tif,.tiff" multiple hidden>
+        </div>
+
+        <!-- ── 2) 변환 옵션 ── -->
+        <div class="card">
+          <div class="section-title">변환 옵션</div>
+          <div class="row"><div class="row__label">출력 형식</div>
+            <select id="optFormat" style="max-width:160px">
+              <option value="png">PNG (무손실)</option>
+              <option value="jpeg">JPEG</option>
+              <option value="webp">WebP</option>
+            </select></div>
+          <div class="row"><div class="row__label">크기 조절</div>
+            <select id="optMode" style="max-width:180px">
+              <option value="maxdim">최대 변 길이(px)</option>
+              <option value="percent">비율(%)</option>
+              <option value="original">원본 유지(형식만 변환)</option>
+            </select></div>
+          <div class="row" id="optMaxDimRow"><div class="row__label">최대 변 길이 (px)</div>
+            <input class="input" id="optMaxDim" style="max-width:140px"></div>
+          <div class="row" id="optPercentRow" hidden><div class="row__label">비율 (%)</div>
+            <input class="input" id="optPercent" style="max-width:140px"></div>
+          <div class="row" id="optQualityRow"><div class="row__label">품질 (1–100, JPEG/WebP)</div>
+            <input class="input" id="optQuality" style="max-width:140px"></div>
+          <div class="row"><div class="row__label">축소 후 선명도 보정 (언샤프 마스크)</div>
+            <input type="checkbox" id="optSharpen"></div>
+          <div class="row"><div class="row__label">RAW 자동 밝기 보정 (노출·비네팅·미드톤)</div>
+            <input type="checkbox" id="optRawTone"></div>
+          <div class="hint">축소는 절반씩 단계 다운스케일 방식으로 디테일 뭉개짐을 최소화합니다. 확대는 하지 않습니다(선명도 보호).</div>
+        </div>
+
+        <!-- ── 3) 실행 · 진행 ── -->
+        <div class="card">
+          <button id="btnConvert" class="btn btn--primary" style="width:100%">변환 시작</button>
+          <div class="progress" id="convProgress" hidden><div class="progress__bar" id="convBar"></div></div>
+          <div class="hint" id="convStatus"></div>
+          <div class="hint">모든 변환은 기기 안(브라우저)에서만 처리되며 이미지가 외부로 전송되지 않습니다. DNG(RAW)는 내장 미리보기가 없으면 RAW 화소를 직접 디모자이크합니다(장당 수 초 소요 가능).</div>
+        </div>
+
+        <!-- ── 4) 결과 ── -->
+        <div class="card" id="resultCard" hidden>
+          <div class="section-title">결과</div>
+          <div id="resultList"></div>
+          <div class="row" style="margin-top:10px">
+            <button id="btnSaveAll" class="btn btn--primary">전체 ZIP 저장</button>
+            <button id="btnClear" class="btn">비우기</button>
+          </div>
+          <div class="hint">개별 저장은 각 항목의 저장 버튼. 저장 시 폴더·파일명 지정이 가능합니다(미지원 브라우저는 다운로드).</div>
+        </div>
+      </section>
+
+      <!-- ── 설정 화면 (요건 10) — settings.js 가 렌더 ── -->
+      <section class="view" id="view-settings" data-title="설정">
+        <div id="settingsRoot"></div>
+      </section>
+
+      <!-- ── 인앱 브라우저 화면 (요건 23) — in_app_browser 기능 시 사용 ── -->
+      <section class="view" id="view-browser" data-title="브라우저" hidden>
+        <iframe id="webframe" title="인앱 브라우저"
+                style="width:100%;height:calc(100dvh - 170px);border:0;background:var(--surface)"></iframe>
+        <nav class="browser-nav">
+          <button class="btn btn--icon" id="brBack" aria-label="뒤로">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button class="btn btn--icon" id="brFwd" aria-label="앞으로">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+          <button class="btn btn--icon" id="brReload" aria-label="새로고침">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7M20 5v6h-6"/></svg></button>
+        </nav>
+        <!-- 우측 하단 희미한 맨위/맨아래 (요건 23) -->
+        <div class="scroll-fab scroll-fab--top" id="scrollTop" aria-label="맨 위로">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 19V6M6 12l6-6 6 6"/></svg></div>
+        <div class="scroll-fab scroll-fab--bottom" id="scrollBottom" aria-label="맨 아래로">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v13M6 12l6 6 6-6"/></svg></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 토스트(요건 13) · 모달 루트(요건 5·9·16) -->
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+  <div id="modalRoot"></div>
+
+  <!-- 코어 먼저, 그다음 켠 기능 모듈만 포함 -->
+  <script src="app.core.js"></script>
+  
+  <script src="export-import.js"></script>
+  <script src="storage.js"></script>
+  <script src="dng-raw.js"></script>
+  <script src="converter.js"></script>
+  
+  <script src="settings.js"></script>
+  <script>window.addEventListener('DOMContentLoaded',()=>App.init({brand:"myImage",version:"0.3.0"}));</script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+/* ============================================================
+   myImage — 테마 (요건 8: 다크/라이트, 다크 가독성 최우선)
+   순수 검정 금지. 딥 네이비 + 밝은 잉크. 본문 대비 목표 ≥ 7:1.
+   색은 myGit 브랜드(파랑 my) 기반. 극도로 절제된 라인 UI (요건 11).
+   ============================================================ */
+
+/* ---- 라이트 (기본) ---- */
+:root{
+  --bg:            #F5F7FB;   --surface:       #FFFFFF;   --surface-2: #EDF1F8;
+  --ink:           #0B1220;   /* 본문 (대비 ~16:1 on bg) */
+  --ink-2:         #3A4560;   /* 보조 텍스트 (대비 ~7:1) */
+  --ink-3:         #5B6784;   /* 힌트 (대비 ~4.7:1, AA) */
+  --line:          #D6DEEC;   --line-2: #C2CCE0;
+  --brand:         #2563EB;   --brand-ink: #1D4ED8;   --on-brand: #FFFFFF;
+  --ok:            #15803D;   --ok-bg: #DCFCE7;
+  --warn:          #B45309;   --warn-bg: #FEF3C7;
+  --err:           #B91C1C;   --err-bg: #FEE2E2;
+  --focus:         #2563EB;
+  --radius:        14px;      --radius-sm: 10px;
+  --shadow:        0 6px 24px rgba(16,24,52,.10);
+  --tap:           44px;      /* 최소 터치 타깃 */
+}
+
+/* ---- 다크 (가독성 최우선: 딥네이비 배경 + 고휘도 잉크) ---- */
+[data-theme="dark"]{
+  --bg:            #0B0E1A;   --surface:       #12172A;   --surface-2: #1A2138;
+  --ink:           #EAF0FF;   /* 본문 (대비 ~15:1 on bg) — 순백 눈부심 회피한 밝은 잉크 */
+  --ink-2:         #B7C2DE;   /* 보조 (대비 ~9:1) */
+  --ink-3:         #8C99BC;   /* 힌트 (대비 ~5.4:1, AA 이상) */
+  --line:          #263049;   --line-2: #32405F;
+  --brand:         #4D9EFF;   --brand-ink: #7CB8FF;   --on-brand: #06122B;
+  --ok:            #4ADE80;   --ok-bg: #0E2A1A;
+  --warn:          #FBBF24;   --warn-bg: #2A2110;
+  --err:           #FB7185;   --err-bg: #2A1116;
+  --focus:         #7CB8FF;
+  --shadow:        0 8px 30px rgba(0,0,0,.45);
+}
+
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body{ margin:0; height:100%; }
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",Roboto,sans-serif;
+  font-size:15px; line-height:1.55; letter-spacing:-.01em;
+  -webkit-font-smoothing:antialiased;
+  transition:background .2s ease,color .2s ease;
+}
+:focus-visible{ outline:2px solid var(--focus); outline-offset:2px; border-radius:4px; }
+
+/* ---- 앱 셸 ---- */
+.app{ display:flex; flex-direction:column; min-height:100dvh; }
+.app__header{
+  display:flex; align-items:center; gap:10px; padding:12px 16px;
+  background:var(--surface); border-bottom:1px solid var(--line);
+  position:sticky; top:0; z-index:20;
+}
+.app__title{ font-weight:700; font-size:18px; letter-spacing:-.02em; }
+.app__title .brand-my{ color:var(--brand); }   /* 요건 1 워드마크 */
+.app__title .brand-suffix{ color:var(--ink); }
+.app__spacer{ flex:1; }
+.app__main{ flex:1; padding:16px; }
+.view{ display:none; }
+.view.is-active{ display:block; animation:fade .18s ease; }
+@keyframes fade{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;} }
+
+/* ---- 카드/섹션 ---- */
+.card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  padding:16px; box-shadow:var(--shadow); margin-bottom:14px; }
+.section-title{ font-size:13px; font-weight:700; color:var(--brand-ink);
+  text-transform:none; letter-spacing:.02em; margin:18px 0 8px; }
+.divider{ height:1px; background:var(--line); margin:14px 0; border:0; }
+.row{ display:flex; align-items:center; gap:10px; min-height:var(--tap); }
+.row__label{ flex:1; color:var(--ink-2); }
+.hint{ color:var(--ink-3); font-size:12.5px; margin-top:4px; }
+
+/* ---- 컨트롤 (절제된 라인 스타일, 요건 11) ---- */
+.btn{
+  appearance:none; border:1px solid var(--line-2); background:var(--surface-2);
+  color:var(--ink); min-height:var(--tap); padding:0 16px; border-radius:var(--radius-sm);
+  font:inherit; font-weight:600; cursor:pointer; display:inline-flex; align-items:center;
+  gap:8px; transition:filter .12s,border-color .12s;
+}
+.btn:hover{ filter:brightness(1.03); }
+.btn:active{ filter:brightness(.97); }
+.btn--primary{ background:var(--brand); color:var(--on-brand); border-color:transparent; }
+.btn--ghost{ background:transparent; }
+.btn--danger{ color:var(--err); border-color:var(--err); background:transparent; }
+.btn--icon{ min-width:var(--tap); padding:0; justify-content:center; }
+
+.input, select, textarea{
+  width:100%; min-height:var(--tap); padding:10px 12px; font:inherit;
+  color:var(--ink); background:var(--surface); border:1px solid var(--line-2);
+  border-radius:var(--radius-sm);
+}
+.input:focus, select:focus{ border-color:var(--brand); }
+select:disabled{ opacity:.45; cursor:not-allowed; }
+.input--mono{ font-family:ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.02em; }
+
+/* ---- 상태 배지 (요건 7: 초록/빨강) ---- */
+.badge{ display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600;
+  padding:3px 10px; border-radius:999px; }
+.badge::before{ content:""; width:8px; height:8px; border-radius:50%; background:currentColor; }
+.badge--ok{ color:var(--ok); background:var(--ok-bg); }
+.badge--err{ color:var(--err); background:var(--err-bg); }
+.badge--idle{ color:var(--ink-3); background:var(--surface-2); }
+
+/* ---- 토스트 (요건 13) ---- */
+.toast-wrap{ position:fixed; left:0; right:0; bottom:calc(16px + env(safe-area-inset-bottom));
+  display:flex; flex-direction:column; align-items:center; gap:8px; z-index:60; pointer-events:none; }
+.toast{ pointer-events:auto; max-width:min(92vw,520px); padding:12px 16px; border-radius:12px;
+  background:var(--surface); color:var(--ink); border:1px solid var(--line-2);
+  box-shadow:var(--shadow); display:flex; gap:10px; align-items:center; font-weight:500;
+  animation:toastIn .2s ease; }
+.toast--ok{ border-left:3px solid var(--ok); }
+.toast--warn{ border-left:3px solid var(--warn); }
+.toast--err{ border-left:3px solid var(--err); }
+@keyframes toastIn{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;} }
+
+/* ---- 모달/팝업 (요건 5·9·16 확인 팝업) ---- */
+.modal-backdrop{ position:fixed; inset:0; background:rgba(6,9,20,.55); backdrop-filter:blur(2px);
+  display:flex; align-items:center; justify-content:center; z-index:80; padding:20px; }
+.modal{ background:var(--surface); color:var(--ink); border:1px solid var(--line);
+  border-radius:18px; max-width:440px; width:100%; padding:22px; box-shadow:var(--shadow); }
+.modal__title{ font-size:17px; font-weight:700; margin:0 0 8px; }
+.modal__body{ color:var(--ink-2); }
+.modal__actions{ display:flex; gap:8px; justify-content:flex-end; margin-top:20px; flex-wrap:wrap; }
+
+/* ---- 인앱 브라우저 네비 (요건 23) ---- */
+.browser-nav{ position:sticky; bottom:0; display:flex; gap:6px; justify-content:center;
+  padding:8px; background:var(--surface); border-top:1px solid var(--line); z-index:15; }
+.scroll-fab{ position:fixed; right:14px; z-index:40; width:40px; height:40px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; background:var(--surface);
+  border:1px solid var(--line-2); color:var(--ink-2); box-shadow:var(--shadow);
+  opacity:.28; transition:opacity .15s; cursor:pointer; }  /* 희미하게 (요건 23) */
+.scroll-fab:hover{ opacity:.9; }
+.scroll-fab--top{ bottom:calc(64px + env(safe-area-inset-bottom)); }
+.scroll-fab--bottom{ bottom:calc(16px + env(safe-area-inset-bottom)); }
+
+/* ---- 세련된 라인 아이콘 (요건 11): inline SVG, stroke 1.6, currentColor ---- */
+.icon{ width:20px; height:20px; stroke:currentColor; stroke-width:1.6; fill:none;
+  stroke-linecap:round; stroke-linejoin:round; }
+
+/* ---- 크레딧 푸터 (요건 10) ---- */
+.credit{ text-align:center; color:var(--ink-3); font-size:12.5px; padding:20px 0 8px; }
+.credit strong{ color:var(--ink-2); font-weight:700; }
+.credit .ver{ color:var(--brand-ink); font-weight:600; }
+
+/* ============================================================
+   myImage 전용 UI (드롭존 · 진행바 · 결과 목록) — 요건 11 라인 스타일 준수
+   ============================================================ */
+.drop{
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  padding:26px 16px; text-align:center; cursor:pointer;
+  border:1.6px dashed var(--line-2); border-radius:var(--radius);
+  background:var(--surface-2); color:var(--ink-2);
+  transition:border-color .15s, background .15s;
+}
+.drop:hover, .drop.is-over{ border-color:var(--brand); color:var(--ink); }
+.drop__label{ font-weight:600; color:var(--ink); }
+.icon--lg{ width:40px; height:40px; stroke-width:1.6; }
+
+.progress{
+  height:8px; margin-top:12px; border-radius:999px;
+  background:var(--surface-2); border:1px solid var(--line); overflow:hidden;
+}
+.progress__bar{
+  height:100%; width:0%; border-radius:999px;
+  background:linear-gradient(90deg,var(--brand),var(--brand-ink));
+  transition:width .2s ease;
+}
+
+.result-item{
+  display:flex; align-items:center; gap:12px;
+  padding:10px 0; border-bottom:1px solid var(--line);
+}
+.result-item:last-child{ border-bottom:0; }
+.result-item__thumb{
+  width:56px; height:56px; object-fit:cover; flex:none;
+  border-radius:var(--radius-sm); border:1px solid var(--line-2);
+  background:var(--surface-2);
+}
+.result-item__meta{ flex:1; min-width:0; }
+.result-item__name{
+  font-weight:600; font-size:13.5px;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
